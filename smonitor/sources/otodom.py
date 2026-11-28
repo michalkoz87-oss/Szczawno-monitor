@@ -29,7 +29,8 @@ def next_data(html: str) -> Optional[dict]:
 def _street(addr: dict) -> Optional[str]:
     st = (addr or {}).get("street") or {}
     if isinstance(st, dict) and st.get("name"):
-        return " ".join(x for x in (st.get("name"), st.get("number")) if x)
+        name = re.sub(r"^(ul\.|ulica)\s*", "", str(st.get("name")), flags=re.I)
+        return " ".join(x for x in (name, st.get("number")) if x)
     return None
 
 
@@ -108,8 +109,9 @@ class Otodom(Source):
         ad = None
         if data:
             ad = (data.get("props", {}).get("pageProps", {}) or {}).get("ad")
-            if not ad:
-                ad = next((d for d in walk(data) if "characteristics" in d and "location" in d), None)
+        # strona inwestycji deweloperskiej (zbiór kilku ofert) albo inne ogłoszenie niż szukane – pomijamy
+        if ad and str(ad.get("id")) != offer.source_id:
+            ad = None
         if not ad:
             self.http.save_debug(f"otodom_ad_{offer.source_id}.html", page.text)
             return None

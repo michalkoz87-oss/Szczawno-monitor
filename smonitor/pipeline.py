@@ -29,6 +29,10 @@ def _stale(ts: str | None, days: float) -> bool:
 def city_ok(o: Offer, cfg) -> bool:
     """None = nie wiadomo jeszcze (brak danych), True/False = pasuje / nie pasuje."""
     words = [norm(w) for w in cfg["ogolne"]["filtr_miejscowosci"]]
+    if o.lat is not None and o.lon is not None:
+        c = cfg["ogolne"]["srodek_mapy"]
+        if dedupe.haversine_m(o.lat, o.lon, c[0], c[1]) > float(cfg["ogolne"].get("promien_km", 3.5)) * 1000:
+            return False
     if o.city:
         return any(w in norm(o.city) for w in words)
     return None  # type: ignore[return-value]
@@ -120,6 +124,7 @@ def run(cfg: dict, notify: bool = True, dry_run: bool = False, fetcher: Fetcher 
 
     # --- lokalizacja, duplikaty, klasyfikacja ---
     geo.geocode_missing(db, cfg)
+    mark_centroids(db)
     active = db.all("active")
     groups = dedupe.group(active)
     reps = {}
@@ -151,6 +156,19 @@ def run(cfg: dict, notify: bool = True, dry_run: bool = False, fetcher: Fetcher 
     return stats
 
 
+def mark_centroids(db, min_count: int = 3):
+    """Te same współrzędne u wielu różnych ofert = środek miasta/ulicy podany przez portal, nie dokładne położenie."""
+    count: dict[tuple, int] = {}
+    rows = [r for r in db.all("active") if r["lat"] is not None]
+    for r in rows:
+        k = (round(r["lat"], 5), round(r["lon"], 5))
+        count[k] = count.get(k, 0) + 1
+    for r in rows:
+        if count[(round(r["lat"], 5), round(r["lon"], 5))] >= min_count and r["geo_precision"] == "dokładna":
+            db.set_geo(r["key"], r["lat"], r["lon"], "przybliżona")
+    db.commit()
+
+
 def _notify(db, cfg, events, notifier: Notifier, baseline: bool, enabled: bool) -> dict:
     pc = cfg["powiadomienia"]
     map_url = cfg["ogolne"].get("adres_mapy") or None
@@ -175,8 +193,11 @@ def _notify(db, cfg, events, notifier: Notifier, baseline: bool, enabled: bool) 
         return stats
 
     if baseline:
-        dz = sum(1 for r in new if r["kind"] == "dzialka")
-        dm = sum(1 for r in new if r["kind"] == "dom")
+        groups = {}
+        for r in new:
+            groups.setdefault(r["group_id"] or r["key"], r["kind"])
+        dz = sum(1 for k in groups.values() if k == "dzialka")
+        dm = sum(1 for k in groups.values() if k == "dom")
         notifier.send("Monitoring Szczawna-Zdroju działa",
                       f"Na start: {dz} działek i {dm} domów. Od teraz dostaniesz powiadomienie o każdej nowej ofercie.",
                       url=map_url, tags=["white_check_mark"])

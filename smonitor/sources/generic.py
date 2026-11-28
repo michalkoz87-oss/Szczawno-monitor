@@ -7,6 +7,7 @@ poprawić LINK_PATTERNS albo adresy wyszukiwania w config.toml.
 from __future__ import annotations
 
 import hashlib
+import os
 import logging
 import re
 from typing import Optional
@@ -61,6 +62,21 @@ COORD_RE = re.compile(r"[\"']?(?:lat|latitude)[\"']?\s*[:=]\s*[\"']?(5[0-4]\.\d{
                       r"[\"']?(?:lon|lng|longitude)[\"']?\s*[:=]\s*[\"']?(1\d\.\d{3,}|2[0-4]\.\d{3,})", re.I)
 
 
+STREET_STOP = {"sprzedam", "sprzedaz", "sprzedaż", "działka", "dzialka", "dom", "szczawno", "szczawno-zdrój",
+               "na", "oferta", "spokojna", "mieszkanie", "okolica", "cena", "powierzchnia"}
+
+
+def clean_street(s: str) -> str | None:
+    s = s.split(". ")[0].strip(" .,")
+    words = []
+    for w in s.split():
+        if w.lower().strip(".,") in STREET_STOP:
+            break
+        words.append(w)
+    out = " ".join(words).strip(" .,")
+    return out or None
+
+
 def source_id_from_url(url: str) -> str:
     m = re.search(r"mzn(\d+)", url) or re.search(r"(\d{5,})(?:\.html)?/?(?:[?#].*)?$", url)
     return m.group(1) if m else hashlib.sha1(url.encode()).hexdigest()[:12]
@@ -92,6 +108,8 @@ class GenericPortal(Source):
                     self.http.save_debug(f"{self.name}_{kind}_1.html", page.text)
                     raise RuntimeError(f"{self.label}: HTTP {page.status}")
                 break
+            if page_no == 1 and os.environ.get("SMONITOR_DEBUG_PAGES"):
+                self.http.save_debug(f"{self.name}_{kind}_lista.html", page.text)
             links = self._links(page.text)
             new = [l for l in links if l not in {o.url for o in out}]
             if page_no == 1 and not links:
@@ -115,6 +133,9 @@ class GenericPortal(Source):
     # ---------- szczegóły ----------
     def details(self, offer: Offer) -> Optional[Offer]:
         page = self.http.get(offer.url)
+        if os.environ.get("SMONITOR_DEBUG_PAGES") and not getattr(self, "_dumped", False):
+            self._dumped = True
+            self.http.save_debug(f"{self.name}_{offer.kind}_szczegoly.html", page.text)
         if page.status >= 400 or self.alive_from_page(offer.url, page) is False:
             return None
         return parse_detail_html(page.text, offer)
@@ -177,14 +198,14 @@ def parse_detail_html(html: str, offer: Offer) -> Offer:
     else:
         if area and plot and area == plot:
             plot = None
-    if (m := LABEL_RE["rooms"].search(text)):
+    if offer.kind == "dom" and (m := LABEL_RE["rooms"].search(text)):
         rooms = int(m.group(1))
     if (m := LABEL_RE["year"].search(text)):
         y = int(m.group(1))
         year = y if 1700 < y < 2100 else None
     street = None
     if (m := LABEL_RE["street"].search(title + " " + text[:3000])):
-        street = m.group(1).strip(" .,")
+        street = clean_street(m.group(1))
 
     city = "Szczawno-Zdrój" if "szczawno" in norm(title + " " + text[:4000]) else None
     return Offer(

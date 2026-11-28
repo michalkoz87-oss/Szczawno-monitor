@@ -11,8 +11,8 @@ from .sources.base import norm
 PLOT_PURPOSE = [
     ("budowlana", r"budowlan|pod zabudowe (mieszkaniow|jednorodzinn)|zabudowa jednorodzinna|\bmn\b"),
     ("rolna", r"\brolna\b|rolniczy|grunt orny|\bkl\.? ?(i{1,3}|iv|v|vi)\b"),
-    ("leśna", r"\blesna\b|grunt lesny"),
-    ("rekreacyjna", r"rekreacyjn|letniskow|\brod\b"),
+    ("leśna", r"(?<!ul\. )(?<!ulica )\blesna\b|grunt\w* lesn|dzialk\w* lesn"),
+    ("rekreacyjna", r"dzialk\w* rekreacyjn|rekreacyjno-|letniskow|ogrod\w* dzialkow|pod rekreacj"),
     ("usługowa / inwestycyjna", r"uslugow|inwestycyjn|komercyjn|przemyslow|pod uslugi"),
     ("siedliskowa", r"siedlisk"),
 ]
@@ -28,7 +28,8 @@ HOUSE_STATE = [("do remontu", r"do remontu|do odswiezenia|wymaga remontu|do kapi
                ("do zamieszkania", r"do zamieszkania|wykonczony|po remoncie|gotowy do wprowadzenia")]
 HOUSE_TYPE = [("wolnostojący", r"wolnostojac"), ("bliźniak", r"blizniak|blizniacz"),
               ("szeregowiec", r"szeregow"), ("kamienica / willa", r"kamienic|willa|willi\b|przedwojen")]
-OTHER = [("od syndyka / licytacja", r"syndyk|komornik|licytac|przetarg"),
+OTHER = [("syndyk / komornik", r"syndyk|komornik|licytacj\w* komornicz"),
+         ("przetarg", r"przetarg"),
          ("widok", r"widok|panoram"),
          ("asfaltowy dojazd", r"dojazd\w* asfalt|droga asfalt|asfaltow\w* (droga|dojazd)"),
          ("blisko parku", r"park zdrojow|blisko parku|przy parku"),

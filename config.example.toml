@@ -4,10 +4,11 @@
 miejscowosc = "Szczawno-Zdrój"
 filtr_miejscowosci = ["szczawno"]        # oferta musi mieć w nazwie miejscowości ten fragment
 srodek_mapy = [50.8040, 16.2530]
+promien_km = 3.5                         # oferty ze współrzędnymi dalej od środka są odrzucane (okolice)
 rodzaje = ["dzialka", "dom"]
 katalog_danych = "dane"                  # baza, mapa.html, log, pliki diagnostyczne
 max_stron = 5                            # stron wyników na portal i rodzaj
-max_szczegolow_na_przebieg = 80          # ile stron ogłoszeń otworzyć w jednym przebiegu
+max_szczegolow_na_przebieg = 150          # ile stron ogłoszeń otworzyć w jednym przebiegu
 odswiez_szczegoly_dni = 3                # co ile dni ponownie czytać ogłoszenie (zmiany ceny na portalach bez cen w liście)
 opoznienie_s = [2.0, 4.5]                # przerwa między zapytaniami (grzecznie wobec portali)
 # Kopia mapy np. do folderu Dropbox, żeby otwierać ją na telefonie:

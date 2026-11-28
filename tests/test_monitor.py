@@ -103,7 +103,7 @@ def test_full_cycle(tmp_path, capsys):
 
     sl = json.loads(db.get("olx:901")["tags"])
     assert "MPZP" in sl and "widok" in sl and not any("kanalizacja" in t for t in sl), sl
-    assert "od syndyka / licytacja" in json.loads(db.get("olx:903")["tags"])
+    assert "syndyk / komornik" in json.loads(db.get("olx:903")["tags"])
     house = db.get("otodom:5001")
     assert house["plot_m2"] == 900 and house["year_built"] == 1936
     assert "do remontu" in json.loads(house["tags"]) and "wolnostojący" in json.loads(house["tags"])

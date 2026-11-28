@@ -25,10 +25,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +43,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           MAP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          SMONITOR_DEBUG_PAGES: "1"   # zapis przykładowych stron portali do dane/debug (diagnostyka parserów)
         run: |
           rm -rf dane/debug
           python monitor.py --config config.example.toml run
@@ -59,7 +57,7 @@ jobs:
           git rm -r -q --cached --ignore-unmatch dane/debug
           git add -f dane/oferty.sqlite dane/ostatni-przebieg.log || exit 0
           if [ -d dane/debug ]; then git add -f dane/debug; fi
-          git diff --cached --quiet || (git commit -m "Aktualizacja ofert $(date -u +%F)" && git push)
+          git diff --cached --quiet || (git commit -m "Aktualizacja ofert $(date -u +%F)" && git pull --rebase -q && git push)
 
       - name: Strona z mapą
         if: always()
@@ -67,22 +65,21 @@ jobs:
           mkdir -p _site
           cp dane/mapa.html _site/index.html
 
+      - uses: actions/configure-pages@v5
+        if: always()
+
       - uses: actions/upload-pages-artifact@v3
         if: always()
         with:
           path: _site
 
+  pages:
+    needs: monitor
+    if: always()
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
-        if: always()
-
-      - name: Diagnostyka (log i strony, których nie dało się odczytać)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: diagnostyka
-          path: |
-            dane/monitor.log
-            dane/debug/
-          retention-days: 7
-          if-no-files-found: ignore
