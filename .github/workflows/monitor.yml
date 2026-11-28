@@ -54,10 +54,12 @@ jobs:
           git config user.name "monitor-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp dane/monitor.log dane/ostatni-przebieg.log 2>/dev/null || true
-          git rm -r -q --cached --ignore-unmatch dane/debug
           git add -f dane/oferty.sqlite dane/ostatni-przebieg.log || exit 0
-          if [ -d dane/debug ]; then git add -f dane/debug; fi
           git diff --cached --quiet || (git commit -m "Aktualizacja ofert $(date -u +%F)" && git pull --rebase -q && git push)
+
+      - name: Diagnostyka stron portali (tylko w logu – strony mogą zawierać klucze API portali)
+        if: always()
+        run: if [ -d dane/debug ]; then python scripts/diagnoza.py dane/debug; fi
 
       - name: Strona z mapą
         if: always()
