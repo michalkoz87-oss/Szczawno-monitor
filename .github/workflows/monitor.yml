@@ -44,9 +44,11 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           MAP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           SMONITOR_DEBUG_PAGES: "1"   # zapis przykładowych stron portali do dane/debug (diagnostyka parserów)
+          # przebieg po zmianie programu jest cichy: oferty odczytane dzięki poprawce nie są „nowe” na rynku
+          ARGS: ${{ github.event_name == 'push' && '--bez-powiadomien' || '' }}
         run: |
           rm -rf dane/debug
-          python monitor.py --config config.example.toml run
+          python monitor.py --config config.example.toml run $ARGS
 
       - name: Zapis bazy do repozytorium
         if: always()

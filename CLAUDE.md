@@ -3,7 +3,7 @@
 Prywatny monitor ofert sprzedaży działek i domów w Szczawnie-Zdroju (powiat wałbrzyski).
 Właściciel: Michał, komunikacja po polsku. Działa w GitHub Actions (`.github/workflows/monitor.yml`, codziennie),
 mapa na GitHub Pages, powiadomienia ntfy (sekret `NTFY_TOPIC`). Da się też uruchomić lokalnie (Windows / Raspberry Pi).
-Po każdym przebiegu workflow commituje `dane/oferty.sqlite`, `dane/ostatni-przebieg.log` i `dane/debug/` (strony tylko w runnerze; skrót w logu kroku „Diagnostyka”) –
+Po każdym przebiegu workflow commituje `dane/oferty.sqlite` i `dane/ostatni-przebieg.log`; strony portali zostają w runnerze, ich skrót jest w logu kroku „Diagnostyka” (job logs przez gh api) –
 tam szukaj przyczyn błędów parserów.
 
 ## Architektura

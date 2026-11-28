@@ -58,6 +58,8 @@ LABEL_RE = {
     "year": re.compile(r"rok budowy\s*[:\-]?\s*(\d{4})", re.I),
     "street": re.compile(r"\bul\.\s*([A-ZŁŚŻŹĆŃÓ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]*(?:\s[A-ZŁŚŻŹĆŃÓ][\wąćęłńóśźż\.\-]*){0,2})"),
 }
+# Gratka / Morizon (Nuxt): {"center":..,"zoom":..},{"latitude":..,"longitude":..},LAT,LON,ZOOM
+NUXT_CENTER_RE = re.compile(r'\{"center":\d+,"zoom":\d+\},\{"latitude":\d+,"longitude":\d+\},(5\d\.\d+),(1\d\.\d+|2[0-4]\.\d+),(\d+)')
 COORD_RE = re.compile(r"[\"']?(?:lat|latitude)[\"']?\s*[:=]\s*[\"']?(5[0-4]\.\d{3,})[\"']?\s*[,;]\s*"
                       r"[\"']?(?:lon|lng|longitude)[\"']?\s*[:=]\s*[\"']?(1\d\.\d{3,}|2[0-4]\.\d{3,})", re.I)
 
@@ -92,6 +94,8 @@ class GenericPortal(Source):
         self.spec = PORTALS[name]
         self.label = self.spec["label"]
         self.urls = cfg["adresy"].get(name, {})
+        # wszystkie te portale mają nazwę miejscowości w adresie ogłoszenia – odsiewa oferty „z okolicy”
+        self.town_words = [norm(w) for w in cfg["ogolne"]["filtr_miejscowosci"]]
 
     # ---------- lista ----------
     def search(self, kind: str) -> list[Offer]:
@@ -126,6 +130,8 @@ class GenericPortal(Source):
         for pat in self.spec["links"]:
             for m in re.finditer(pat, html):
                 u = urljoin(self.spec["base"], m.group(0)).split("#")[0]
+                if self.town_words and not any(w in norm(u) for w in self.town_words):
+                    continue
                 if u not in found:
                     found.append(u)
         return found
@@ -170,6 +176,12 @@ def parse_detail_html(html: str, offer: Offer) -> Offer:
             if valid_coords(meta.get(a), meta.get(b)):
                 lat, lon = float(meta[a]), float(meta[b])
                 break
+    prec = "przybliżona"
+    if lat is None and (m := NUXT_CENTER_RE.search(html)):
+        zoom = int(m.group(3))
+        if zoom >= 15 and valid_coords(m.group(1), m.group(2)):   # niższy zoom = tylko środek miasta
+            lat, lon = float(m.group(1)), float(m.group(2))
+            prec = "dokładna" if zoom >= 17 else "przybliżona"
     if lat is None:
         m = COORD_RE.search(html)
         if m and valid_coords(m.group(1), m.group(2)):
@@ -211,6 +223,6 @@ def parse_detail_html(html: str, offer: Offer) -> Offer:
     return Offer(
         source=offer.source, source_id=offer.source_id, url=offer.url, kind=offer.kind,
         title=title.strip(), price=price, area_m2=area, plot_m2=plot, rooms=rooms, year_built=year,
-        street=street, city=city, lat=lat, lon=lon, geo_precision="przybliżona" if lat else None,
+        street=street, city=city, lat=lat, lon=lon, geo_precision=prec if lat else None,
         description=strip_html(desc)[:6000], complete=True,
     )

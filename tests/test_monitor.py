@@ -152,3 +152,20 @@ def test_failed_source_does_not_mark_offers_gone(tmp_path):
     db = DB(tmp_path / "oferty.sqlite")
     assert db.get("olx:902")["status"] == "active", "awaria portalu nie może oznaczać ofert jako nieaktualne"
     db.close()
+
+
+def test_nuxt_coords_and_town_links(tmp_path):
+    from smonitor.models import Offer
+    from smonitor.sources.generic import GenericPortal, parse_detail_html
+    o = Offer(source="gratka", source_id="1", url="https://gratka.pl/x/ob/1", kind="dzialka")
+    town = ('<html><title>Działka</title><script>[{"center":137,"zoom":140},{"latitude":138,"longitude":139},'
+            '50.8008,16.2516,13,"Rynek"]</script><body>Szczawno-Zdrój</body></html>')
+    assert parse_detail_html(town, o).lat is None          # zoom 13 = środek miasta – ignorujemy
+    exact = town.replace("50.8008,16.2516,13", "50.8061,16.2489,17")
+    d = parse_detail_html(exact, o)
+    assert (d.lat, d.lon, d.geo_precision) == (50.8061, 16.2489, "dokładna")
+    cfg = make_cfg(tmp_path)
+    g = GenericPortal(FakeFetcher({}), cfg, "domiporta")
+    html = ('<a href="/nieruchomosci/sprzedam-dzialke-szczawno-zdroj-1499m2/155394579">a</a>'
+            '<a href="/nieruchomosci/sprzedam-dzialke-stare-bogaczowice-1091m2/155394580">b</a>')
+    assert g._links(html) == ["https://www.domiporta.pl/nieruchomosci/sprzedam-dzialke-szczawno-zdroj-1499m2/155394579"]
