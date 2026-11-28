@@ -4,6 +4,14 @@ on:
   schedule:
     - cron: "15 7 * * *"     # codziennie 8:15 czasu polskiego zimą (7:15 UTC), 9:15 latem
   workflow_dispatch:          # ręczne uruchomienie: zakładka Actions → Monitor ofert → Run workflow
+  push:                       # także po każdej zmianie programu (nie po zapisie bazy przez bota)
+    branches: [main]
+    paths:
+      - "smonitor/**"
+      - "monitor.py"
+      - "requirements.txt"
+      - "config.example.toml"
+      - ".github/workflows/**"
 
 permissions:
   contents: write             # zapis bazy dane/oferty.sqlite z powrotem do repozytorium
