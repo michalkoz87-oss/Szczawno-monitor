@@ -1,7 +1,10 @@
 # Kontekst dla Claude Code
 
 Prywatny monitor ofert sprzedaży działek i domów w Szczawnie-Zdroju (powiat wałbrzyski).
-Właściciel: Michał, komunikacja po polsku. Uruchamiany lokalnie (Windows albo Raspberry Pi) z harmonogramu.
+Właściciel: Michał, komunikacja po polsku. Działa w GitHub Actions (`.github/workflows/monitor.yml`, codziennie),
+mapa na GitHub Pages, powiadomienia ntfy (sekret `NTFY_TOPIC`). Da się też uruchomić lokalnie (Windows / Raspberry Pi).
+Po każdym przebiegu workflow commituje `dane/oferty.sqlite`, `dane/ostatni-przebieg.log` i `dane/debug/` –
+tam szukaj przyczyn błędów parserów.
 
 ## Architektura
 - `monitor.py` – CLI (run, test-zrodel, test-powiadomien, mapa, lista).
