@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Szczawno oferty">
+<meta name="theme-color" content="#0d3b47">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230d3b47'/%3E%3Ccircle cx='70' cy='80' r='26' fill='%23c7820e'/%3E%3Ccircle cx='115' cy='105' r='22' fill='%232f5fd0'/%3E%3Ccircle cx='115' cy='105' r='30' fill='none' stroke='%23e0245e' stroke-width='6'/%3E%3C/svg%3E">
+<title>Oferty – __TOWN__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/*__LEAFLET_CSS__*/</style>
+<style>
+/* VOICE: rzeczowy, jak dobra tablica ogłoszeń biura nieruchomości
+   IDEA: plan miasta uzdrowiskowego z pinezkami ofert i kartoteką obok
+   PICTURE: mapa OSM z kolorowymi punktami (działki ochra, domy kobalt, nowe z różowym pierścieniem)
+   COLOUR and TYPE: głęboki zielono-błękitny pas nagłówka (woda mineralna), biel, ochra, kobalt, róż; Archivo + Inter
+   LAYOUT: pas z liczbami, poniżej kartoteka z filtrami po lewej i mapa po prawej; na telefonie mapa, potem lista */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1416);--panel:light-dark(#f4f6f6,#151d20);--ink:light-dark(#14201f,#e6eeee);
+  --mute:light-dark(#5b6b6b,#9aabab);--line:light-dark(#dde3e3,#26323a);--band:light-dark(#0d3b47,#0a2a33);
+  --plot:#c7820e;--house:#2f5fd0;--new:#e0245e;--gone:#98a2a6;--card:light-dark(#ffffff,#111a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Archivo,Inter,sans-serif}
+header{background:var(--band);color:#f2fbfb;padding:18px max(3vw,16px) 16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+header h1{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.05;font-weight:700;text-wrap:balance}
+header p{margin:4px 0 0;color:#a9d3d8;font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px}
+.stat b{display:block;font:700 26px/1 Archivo,sans-serif}.stat span{font-size:13px;color:#a9d3d8}
+.stat.plot b{color:#ffc15a}.stat.house b{color:#a9c0ff}.stat.new b{color:#ff8db0}
+main{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);height:calc(100vh - 92px);min-height:520px}
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel)}
+#map{height:100%;background:light-dark(#e8eeee,#1b2427)}
+.filters{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-bottom:1px solid var(--line)}
+.seg{grid-column:1/-1;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,.card:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+.count{grid-column:1/-1;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.count button{border:0;background:none;color:var(--house);font:500 13px Inter;cursor:pointer;padding:0}
+#list{overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;width:100%}
+.card.sel{box-shadow:0 0 0 2px var(--c)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .price{font:700 18px/1.2 Archivo,sans-serif;white-space:nowrap}
+.card .meta{font-size:13px;color:var(--mute);white-space:nowrap}
+.card .t{font-size:14px;margin:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;padding:1px 7px;border-radius:99px;background:light-dark(#eef1f1,#1f2a2e);color:var(--ink);white-space:nowrap}
+.chip.n{background:var(--new);color:#fff}.chip.g{background:var(--gone);color:#fff}.chip.d{background:light-dark(#e6f4ea,#173222);color:light-dark(#17672e,#8fe0a6)}
+.empty{color:var(--mute);padding:24px 8px;text-align:center}
+.pop{font:14px/1.45 Inter,sans-serif;min-width:230px;max-width:300px}
+.pop h3{margin:0 0 2px;font:700 20px/1.15 Archivo,sans-serif}
+.pop .sub{color:#5b6b6b;margin-bottom:6px}
+.pop table{border-collapse:collapse;width:100%;margin:6px 0}
+.pop td{padding:2px 0;border-bottom:1px solid #e6ebeb;vertical-align:top}.pop td:last-child{text-align:right}
+.pop .links a{display:inline-block;margin:4px 6px 0 0;padding:5px 10px;border-radius:7px;background:#0d3b47;color:#fff;text-decoration:none;font-weight:500}
+.pop .links a.off{background:#98a2a6}
+.pop .desc{max-height:110px;overflow:auto;font-size:13px;color:#384646;margin-top:6px;white-space:pre-line}
+.pop .warn{font-size:12px;color:#8a5a00;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);height:auto}#map{height:56vh;min-height:340px;order:-1}aside{border-right:0}#list{overflow:visible}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Działki i domy · __TOWN__</h1><p id="upd"></p></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <aside>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Rodzaj">
+        <button data-k="all" aria-pressed="true">Wszystko</button><button data-k="dzialka" aria-pressed="false">Działki</button><button data-k="dom" aria-pressed="false">Domy</button>
+      </div>
+      <label>Status<select id="f-status"><option value="active">Aktualne</option><option value="new">Nowe (7 dni)</option><option value="drop">Z obniżką</option><option value="inactive">Nieaktualne</option><option value="all">Wszystkie</option></select></label>
+      <label>Sortuj<select id="f-sort"><option value="new">Najnowsze</option><option value="price">Najtańsze</option><option value="zlm2">Najniższa cena za m²</option><option value="size">Największe</option></select></label>
+      <label>Cena do (zł)<input id="f-pmax" type="number" inputmode="numeric" min="0" step="10000" placeholder="bez limitu"></label>
+      <label>Powierzchnia od (m²)<input id="f-amin" type="number" inputmode="numeric" min="0" step="100" placeholder="bez limitu"></label>
+      <label style="grid-column:1/-1">Cecha<select id="f-tag"><option value="">Dowolna</option></select></label>
+      <div class="count"><span id="cnt"></span><button id="reset" type="button">Wyczyść filtry</button></div>
+    </div>
+    <div id="list"></div>
+    <div class="legend"><span><i class="dot" style="background:var(--plot)"></i>działka</span><span><i class="dot" style="background:var(--house)"></i>dom</span><span><i class="dot" style="background:#fff;border:2px solid var(--new)"></i>nowa (7 dni)</span><span><i class="dot" style="background:var(--gone)"></i>nieaktualna</span><span>przerywany obrys – lokalizacja przybliżona</span></div>
+  </aside>
+  <div id="map" role="region" aria-label="Mapa ofert"></div>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>/*__LEAFLET_JS__*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const items = D.items;
+const DAY = 864e5, now = Date.now();
+const nf = new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 0});
+const zl = v => v == null ? '—' : nf.format(v) + ' zł';
+const m2 = v => v ? nf.format(v) + ' m²' : '—';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dstr = s => s ? new Date(s).toLocaleDateString('pl-PL') : '—';
+const size = o => o.kind === 'dzialka' ? (o.plot || o.area) : o.area;
+const isNew = o => o.status === 'active' && (now - new Date(o.first)) <= 7 * DAY;
+const color = o => o.status !== 'active' ? 'var(--gone)' : (o.kind === 'dzialka' ? 'var(--plot)' : 'var(--house)');
+const hex = o => o.status !== 'active' ? '#98a2a6' : (o.kind === 'dzialka' ? '#c7820e' : '#2f5fd0');
+const PREC = {'dokładna':'dokładna','przybliżona':'przybliżona (wg portalu)','ulica':'wg ulicy','miasto':'nieznana – punkt w centrum'};
+
+document.getElementById('upd').textContent = 'Aktualizacja: ' + new Date(D.generated).toLocaleString('pl-PL') + ' · Otodom, OLX, Gratka, Morizon, Nieruchomosci-online, Domiporta';
+const act = items.filter(o => o.status === 'active');
+const st = [['plot', act.filter(o => o.kind === 'dzialka').length, 'działek'], ['house', act.filter(o => o.kind === 'dom').length, 'domów'],
+            ['new', items.filter(isNew).length, 'nowych w 7 dni'], ['', act.filter(o => o.drop).length, 'z obniżką']];
+document.getElementById('stats').innerHTML = st.map(([c, n, l]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+
+const tagSet = [...new Set(items.flatMap(o => o.tags))].sort((a, b) => a.localeCompare(b, 'pl'));
+document.getElementById('f-tag').insertAdjacentHTML('beforeend', tagSet.map(t => `<option>${esc(t)}</option>`).join(''));
+
+const F = {kind: 'all', status: 'active', sort: 'new', pmax: '', amin: '', tag: ''};
+try { Object.assign(F, JSON.parse(localStorage.getItem('szczawno-filtry') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('szczawno-filtry', JSON.stringify(F)); } catch (e) {} };
+
+// punkty bez lokalizacji: spirala wokół środka miasta
+let k = 0;
+for (const o of items) {
+  if (o.lat == null) { const a = k * 2.4, r = 0.0011 * Math.sqrt(k + 1); o._lat = D.center[0] + r * Math.sin(a); o._lon = D.center[1] + r * 1.6 * Math.cos(a); k++; }
+  else { o._lat = o.lat; o._lon = o.lon; }
+}
+
+const map = L.map('map', {zoomControl: true}).setView(D.center, 14);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+const markers = new Map();
+let selected = null;
+
+function popup(o) {
+  const rows = [];
+  if (o.kind === 'dzialka') rows.push(['Powierzchnia działki', m2(o.plot || o.area)]);
+  else { rows.push(['Powierzchnia domu', m2(o.area)]); if (o.plot) rows.push(['Działka', m2(o.plot)]); if (o.rooms) rows.push(['Pokoje', o.rooms]); if (o.year) rows.push(['Rok budowy', o.year]); }
+  if (o.zlm2) rows.push(['Cena za m²', nf.format(o.zlm2) + ' zł' + (o.vs ? ` (${Math.round(o.vs * 100)}% mediany)` : '')]);
+  if (o.street) rows.push(['Ulica', esc(o.street)]);
+  rows.push(['Lokalizacja', PREC[o.prec] || esc(o.prec)]);
+  rows.push(['Pierwszy raz', dstr(o.first)]);
+  if (o.removed) rows.push(['Nieaktualna od', dstr(o.removed)]);
+  const hist = o.hist.length > 1 ? '<table>' + o.hist.map(([d, p]) => `<tr><td>${esc(d)}</td><td>${zl(p)}</td></tr>`).join('') + '</table>' : '';
+  return `<div class="pop"><h3>${zl(o.price)}</h3><div class="sub">${o.kind === 'dzialka' ? 'Działka' : 'Dom'} · ${esc(o.title)}</div>
+    <div class="chips">${isNew(o) ? '<span class="chip n">nowa</span>' : ''}${o.status !== 'active' ? '<span class="chip g">nieaktualna</span>' : ''}${o.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+    <table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+    ${hist ? '<b>Historia ceny</b>' + hist : ''}
+    ${o.prec === 'miasto' ? '<div class="warn">Portal nie podał adresu – punkt postawiony umownie w centrum.</div>' : ''}
+    <div class="links">${o.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener" class="${l.s === 'active' ? '' : 'off'}">${esc(l.p)}</a>`).join('')}</div>
+    ${o.desc ? `<div class="desc">${esc(o.desc)}</div>` : ''}</div>`;
+}
+
+function pass(o) {
+  if (F.kind !== 'all' && o.kind !== F.kind) return false;
+  if (F.status === 'active' && o.status !== 'active') return false;
+  if (F.status === 'inactive' && o.status === 'active') return false;
+  if (F.status === 'new' && !isNew(o)) return false;
+  if (F.status === 'drop' && !(o.drop && o.status === 'active')) return false;
+  if (F.pmax && o.price && o.price > +F.pmax) return false;
+  if (F.amin && (size(o) || 0) < +F.amin) return false;
+  if (F.tag && !o.tags.includes(F.tag)) return false;
+  return true;
+}
+const SORT = {
+  new: (a, b) => b.first.localeCompare(a.first),
+  price: (a, b) => (a.price ?? 1e12) - (b.price ?? 1e12),
+  zlm2: (a, b) => (a.zlm2 ?? 1e12) - (b.zlm2 ?? 1e12),
+  size: (a, b) => (size(b) || 0) - (size(a) || 0),
+};
+
+function select(o, fly) {
+  selected = o.id;
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('sel', c.dataset.id === o.id));
+  const m = markers.get(o.id);
+  if (!m) return;
+  if (fly) { map.once('moveend', () => m.openPopup()); map.flyTo([o._lat, o._lon], Math.max(map.getZoom(), 16), {duration: .6}); }
+  else m.openPopup();
+}
+
+function render() {
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === F.kind)));
+  for (const [id, v] of Object.entries({'f-status': F.status, 'f-sort': F.sort, 'f-pmax': F.pmax, 'f-amin': F.amin, 'f-tag': F.tag})) document.getElementById(id).value = v;
+  const list = items.filter(pass).sort(SORT[F.sort] || SORT.new);
+  layer.clearLayers(); markers.clear();
+  for (const o of list) {
+    const approx = o.prec !== 'dokładna';
+    const m = L.circleMarker([o._lat, o._lon], {radius: approx ? 8 : 10, color: isNew(o) ? '#e0245e' : '#ffffff', weight: isNew(o) ? 3.5 : 2,
+      fillColor: hex(o), fillOpacity: approx ? .6 : .95, dashArray: approx ? '4 3' : null}).bindPopup(() => popup(o), {maxWidth: 320});
+    m.on('click', () => select(o, false));
+    m.addTo(layer); markers.set(o.id, m);
+  }
+  document.getElementById('cnt').textContent = `${list.length} z ${items.length} ofert`;
+  const el = document.getElementById('list');
+  el.innerHTML = list.length ? list.map(o => `<button class="card${o.id === selected ? ' sel' : ''}" data-id="${esc(o.id)}" style="--c:${color(o)}">
+      <div class="top"><span class="price">${zl(o.price)}</span><span class="meta">${m2(size(o))}${o.zlm2 ? ' · ' + nf.format(o.zlm2) + ' zł/m²' : ''}</span></div>
+      <div class="t">${o.kind === 'dzialka' ? 'Działka' : 'Dom'}${o.street ? ' · ' + esc(o.street) : ''} · ${esc(o.title)}</div>
+      <div class="chips">${isNew(o) ? '<span class="chip n">nowa</span>' : ''}${o.status !== 'active' ? '<span class="chip g">nieaktualna</span>' : ''}${o.drop ? `<span class="chip d">−${nf.format(o.drop)} zł</span>` : ''}${o.tags.filter(t => t !== 'obniżka ceny').slice(0, 4).map(t => `<span class="chip">${esc(t)}</span>`).join('')}<span class="chip">${esc(o.links.map(l => l.p).join(', '))}</span></div>
+    </button>`).join('') : '<div class="empty">Brak ofert dla tych filtrów.</div>';
+  return list;
+}
+
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.kind = b.dataset.k; save(); render(); });
+const bind = (id, key, ev) => document.getElementById(id).addEventListener(ev, e => { F[key] = e.target.value; save(); render(); });
+bind('f-status', 'status', 'change'); bind('f-sort', 'sort', 'change'); bind('f-tag', 'tag', 'change');
+bind('f-pmax', 'pmax', 'input'); bind('f-amin', 'amin', 'input');
+document.getElementById('reset').addEventListener('click', () => { Object.assign(F, {kind: 'all', status: 'active', sort: 'new', pmax: '', amin: '', tag: ''}); save(); render(); });
+document.getElementById('list').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const o = items.find(i => i.id === c.dataset.id); if (o) select(o, true); });
+
+const first = render();
+const pts = first.map(o => [o._lat, o._lon]);
+if (pts.length > 1) map.fitBounds(pts, {padding: [30, 30], maxZoom: 16});
+}
+</script>
+</body>
+</html>

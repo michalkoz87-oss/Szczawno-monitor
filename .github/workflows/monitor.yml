@@ -1,0 +1,75 @@
+name: Monitor ofert
+
+on:
+  schedule:
+    - cron: "15 7 * * *"     # codziennie 8:15 czasu polskiego zimą (7:15 UTC), 9:15 latem
+  workflow_dispatch:          # ręczne uruchomienie: zakładka Actions → Monitor ofert → Run workflow
+
+permissions:
+  contents: write             # zapis bazy dane/oferty.sqlite z powrotem do repozytorium
+  pages: write
+  id-token: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalacja
+        run: |
+          pip install -r requirements.txt
+          pip install curl_cffi
+
+      - name: Przebieg monitoringu
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MAP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python monitor.py --config config.example.toml run
+
+      - name: Zapis bazy do repozytorium
+        if: always()
+        run: |
+          git config user.name "monitor-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dane/oferty.sqlite || exit 0
+          git diff --cached --quiet || (git commit -m "Aktualizacja ofert $(date -u +%F)" && git push)
+
+      - name: Strona z mapą
+        if: always()
+        run: |
+          mkdir -p _site
+          cp dane/mapa.html _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        if: always()
+
+      - name: Diagnostyka (log i strony, których nie dało się odczytać)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostyka
+          path: |
+            dane/monitor.log
+            dane/debug/
+          retention-days: 7
+          if-no-files-found: ignore

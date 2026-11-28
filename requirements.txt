@@ -1,0 +1,6 @@
+requests>=2.31
+beautifulsoup4>=4.12
+tomli>=2.0; python_version < "3.11"
+# Zalecane (mniej blokad antybotowych, podszywa się pod Chrome) – skrypty instalacyjne
+# instalują je osobno, bo na starszym Raspberry Pi (32-bit) może się nie zainstalować:
+#   pip install curl_cffi

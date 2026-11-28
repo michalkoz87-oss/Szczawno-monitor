@@ -1,0 +1,6 @@
+dane/
+.venv/
+config.toml
+__pycache__/
+*.pyc
+.pytest_cache/

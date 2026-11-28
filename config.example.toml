@@ -1,0 +1,78 @@
+# Skopiuj ten plik jako config.toml i uzupełnij co najmniej [powiadomienia] ntfy_temat.
+
+[ogolne]
+miejscowosc = "Szczawno-Zdrój"
+filtr_miejscowosci = ["szczawno"]        # oferta musi mieć w nazwie miejscowości ten fragment
+srodek_mapy = [50.8040, 16.2530]
+rodzaje = ["dzialka", "dom"]
+katalog_danych = "dane"                  # baza, mapa.html, log, pliki diagnostyczne
+max_stron = 5                            # stron wyników na portal i rodzaj
+max_szczegolow_na_przebieg = 80          # ile stron ogłoszeń otworzyć w jednym przebiegu
+odswiez_szczegoly_dni = 3                # co ile dni ponownie czytać ogłoszenie (zmiany ceny na portalach bez cen w liście)
+opoznienie_s = [2.0, 4.5]                # przerwa między zapytaniami (grzecznie wobec portali)
+# Kopia mapy np. do folderu Dropbox, żeby otwierać ją na telefonie:
+kopiuj_mape_do = ""                      # np. "C:/Users/Michal/Dropbox/Szczawno" albo "/home/pi/Dropbox/Szczawno"
+
+[filtry]  # dotyczą tylko POWIADOMIEŃ (na mapie są wszystkie oferty); 0 = bez limitu
+cena_max = 0
+pow_dzialki_min = 0
+pow_dzialki_max = 0
+pow_domu_min = 0
+
+[zrodla]
+otodom = true
+olx = true
+gratka = true
+morizon = true
+nieruchomosci_online = true
+domiporta = true
+
+[powiadomienia]
+nowe = true
+zmiany_cen = true
+znikniete = false            # powiadamiaj też o ofertach, które zniknęły
+max_pojedynczych = 5         # powyżej tej liczby – jedno zbiorcze powiadomienie
+# ntfy: zainstaluj aplikację „ntfy” (Android/iOS), dodaj subskrypcję tego samego tematu.
+# Temat działa jak hasło – wymyśl długi i losowy.
+ntfy_serwer = "https://ntfy.sh"
+ntfy_temat = ""              # np. "szczawno-oferty-7f3k9q2x"
+ntfy_token = ""
+# Opcjonalnie Telegram:
+telegram_token = ""
+telegram_chat_id = ""
+# Opcjonalnie e-mail (np. Gmail: smtp.gmail.com, port 587, hasło aplikacji):
+email_smtp = ""
+email_port = 587
+email_uzytkownik = ""
+email_haslo = ""
+email_od = ""
+email_do = ""
+
+[geokodowanie]
+wlaczone = true              # ustala położenie po nazwie ulicy (OpenStreetMap), gdy portal nie podał współrzędnych
+kontakt = ""                 # Twój e-mail – wymagany grzecznościowo przez OpenStreetMap
+
+# Adresy wyszukiwania – zmień, jeśli portal zmieni strukturę linków.
+[adresy.otodom]
+dzialka = "https://www.otodom.pl/pl/wyniki/sprzedaz/dzialka/dolnoslaskie/walbrzyski/szczawno--zdroj/szczawno--zdroj"
+dom = "https://www.otodom.pl/pl/wyniki/sprzedaz/dom/dolnoslaskie/walbrzyski/szczawno--zdroj/szczawno--zdroj"
+
+[adresy.olx]
+dzialka = "https://www.olx.pl/nieruchomosci/dzialki/sprzedaz/szczawno-zdroj/"
+dom = "https://www.olx.pl/nieruchomosci/domy/sprzedaz/szczawno-zdroj/"
+
+[adresy.gratka]
+dzialka = "https://gratka.pl/nieruchomosci/dzialki-grunty/szczawno-zdroj"
+dom = "https://gratka.pl/nieruchomosci/domy/szczawno-zdroj"
+
+[adresy.morizon]
+dzialka = "https://www.morizon.pl/dzialki/szczawno-zdroj/"
+dom = "https://www.morizon.pl/domy/szczawno-zdroj/"
+
+[adresy.nieruchomosci_online]
+dzialka = "https://www.nieruchomosci-online.pl/szukaj.html?3,dzialka,sprzedaz,,Szczawno-Zdr%C3%B3j"
+dom = "https://www.nieruchomosci-online.pl/szukaj.html?3,dom,sprzedaz,,Szczawno-Zdr%C3%B3j"
+
+[adresy.domiporta]
+dzialka = "https://www.domiporta.pl/dzialka/sprzedam/dolnoslaskie/szczawno-zdroj"
+dom = "https://www.domiporta.pl/dom/sprzedam/dolnoslaskie/szczawno-zdroj"
