@@ -169,3 +169,17 @@ def test_nuxt_coords_and_town_links(tmp_path):
     html = ('<a href="/nieruchomosci/sprzedam-dzialke-szczawno-zdroj-1499m2/155394579">a</a>'
             '<a href="/nieruchomosci/sprzedam-dzialke-stare-bogaczowice-1091m2/155394580">b</a>')
     assert g._links(html) == ["https://www.domiporta.pl/nieruchomosci/sprzedam-dzialke-szczawno-zdroj-1499m2/155394579"]
+
+
+def test_generic_skips_portal_jsonld_and_reads_summary_area():
+    from smonitor.models import Offer
+    from smonitor.sources.generic import parse_detail_html
+    import json as _j
+    site = {"@context": "https://schema.org", "@type": "WebSite", "description": "Najlepszy portal z ogłoszeniami nieruchomości – mieszkania, domy, działki, lokale i wiele więcej w całej Polsce"}
+    ad = {"@type": "RealEstateListing", "description": "Dom wolnostojący do remontu w Szczawnie-Zdroju, ogród, garaż, spokojna okolica blisko parku.",
+          "offers": [{"@type": "Offer", "price": "720000"}]}
+    html = (f'<html><script type="application/ld+json">{_j.dumps(site)}</script>'
+            f'<script type="application/ld+json">{_j.dumps(ad)}</script><body><h1>Dom</h1>'
+            '<p>720&nbsp;000&nbsp;zł 157,90&nbsp;m² 4&nbsp;560&nbsp;zł/m²</p><p>Powierzchnia działki: 712 m²</p>Szczawno-Zdrój</body></html>')
+    d = parse_detail_html(html, Offer(source="nieruchomosci_online", source_id="1", url="u", kind="dom"))
+    assert d.description.startswith("Dom wolnostojący") and d.area_m2 == 157.9 and d.plot_m2 == 712 and d.price == 720000

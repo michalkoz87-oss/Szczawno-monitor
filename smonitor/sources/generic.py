@@ -60,6 +60,7 @@ LABEL_RE = {
 }
 # Gratka / Morizon (Nuxt): {"center":..,"zoom":..},{"latitude":..,"longitude":..},LAT,LON,ZOOM
 NUXT_CENTER_RE = re.compile(r'\{"center":\d+,"zoom":\d+\},\{"latitude":\d+,"longitude":\d+\},(5\d\.\d+),(1\d\.\d+|2[0-4]\.\d+),(\d+)')
+SUMMARY_RE = re.compile(r"(?:zł|pln)\s+(\d[\d\s\.]*(?:,\d+)?)\s*m²\s+\d[\d\s\.]*(?:,\d+)?\s*zł\s*/\s*m²", re.I)
 COORD_RE = re.compile(r"[\"']?(?:lat|latitude)[\"']?\s*[:=]\s*[\"']?(5[0-4]\.\d{3,})[\"']?\s*[,;]\s*"
                       r"[\"']?(?:lon|lng|longitude)[\"']?\s*[:=]\s*[\"']?(1\d\.\d{3,}|2[0-4]\.\d{3,})", re.I)
 
@@ -160,6 +161,10 @@ def parse_detail_html(html: str, offer: Offer) -> Offer:
 
     price = lat = lon = None
     desc = ""
+    # JSON-LD samego portalu (WebSite, Organization…) pomijamy – liczy się opis ogłoszenia
+    ld = [d for d in ld if str(d.get("@type", "")).lower() not in
+          ("website", "onlinebusiness", "organization", "webpage", "breadcrumblist", "searchaction",
+           "collectionpage", "postaladdress", "imageobject")]
     for d in ld:
         if price is None and d.get("price") not in (None, ""):
             price = parse_number(d.get("price"))
@@ -204,6 +209,8 @@ def parse_detail_html(html: str, offer: Offer) -> Offer:
         plot = parse_area(m.group(1))
     if (m := LABEL_RE["area"].search(text)):
         area = parse_area(m.group(1))
+    if area is None and (m := SUMMARY_RE.search(text)):   # „500 000 zł 993,22 m² 503,41 zł/m²”
+        area = parse_area(m.group(1) + " m2")
     if offer.kind == "dzialka":
         plot = plot or area
         area = plot

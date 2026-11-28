@@ -46,6 +46,8 @@ jobs:
           SMONITOR_DEBUG_PAGES: "1"   # zapis przykładowych stron portali do dane/debug (diagnostyka parserów)
           # przebieg po zmianie programu jest cichy: oferty odczytane dzięki poprawce nie są „nowe” na rynku
           ARGS: ${{ github.event_name == 'push' && '--bez-powiadomien' || '' }}
+          # po zmianie programu czytamy ponownie wszystkie ogłoszenia, żeby poprawki objęły całą bazę
+          REFRESH_DAYS: ${{ github.event_name == 'push' && '0' || '' }}
         run: |
           rm -rf dane/debug
           python monitor.py --config config.example.toml run $ARGS

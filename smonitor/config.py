@@ -82,7 +82,7 @@ def load(path: Path | str | None) -> dict:
     cfg = _merge(DEFAULTS, data)
     # Zmienne środowiskowe (np. sekrety GitHub Actions) mają pierwszeństwo przed plikiem
     env = {"NTFY_TOPIC": ("powiadomienia", "ntfy_temat"), "NTFY_TOKEN": ("powiadomienia", "ntfy_token"),
-           "MAP_URL": ("ogolne", "adres_mapy"), "GEO_CONTACT": ("geokodowanie", "kontakt")}
+           "MAP_URL": ("ogolne", "adres_mapy"), "REFRESH_DAYS": ("ogolne", "odswiez_szczegoly_dni"), "GEO_CONTACT": ("geokodowanie", "kontakt")}
     for var, (sec, key) in env.items():
         if os.environ.get(var):
             cfg[sec][key] = os.environ[var]
