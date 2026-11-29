@@ -63,6 +63,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,.card:focus-visibl
 .pop .links a.off{background:#98a2a6}
 .pop .desc{max-height:110px;overflow:auto;font-size:13px;color:#384646;margin-top:6px;white-space:pre-line}
 .pop .warn{font-size:12px;color:#8a5a00;margin-top:4px}
+.inline{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:-4px}
+.inline .pop{max-width:none;color:var(--ink)}.inline .pop .sub,.inline .pop .desc{color:var(--mute)}.inline .pop td{border-color:var(--line)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);height:auto}#map{height:56vh;min-height:340px;order:-1}aside{border-right:0}#list{overflow:visible}}
@@ -88,7 +90,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,.card:focus-visibl
       <div class="count"><span id="cnt"></span><button id="reset" type="button">Wyczyść filtry</button></div>
     </div>
     <div id="list"></div>
-    <div class="legend"><span><i class="dot" style="background:var(--plot)"></i>działka</span><span><i class="dot" style="background:var(--house)"></i>dom</span><span><i class="dot" style="background:#fff;border:2px solid var(--new)"></i>nowa (7 dni)</span><span><i class="dot" style="background:var(--gone)"></i>nieaktualna</span><span>przerywany obrys – lokalizacja przybliżona</span></div>
+    <div class="legend"><span><i class="dot" style="background:var(--plot)"></i>działka</span><span><i class="dot" style="background:var(--house)"></i>dom</span><span><i class="dot" style="background:#fff;border:2px solid var(--new)"></i>nowa (7 dni)</span><span><i class="dot" style="background:var(--gone)"></i>nieaktualna</span><span>na mapie tylko oferty z dokładną lokalizacją</span></div>
   </aside>
   <div id="map" role="region" aria-label="Mapa ofert"></div>
 </main>
@@ -108,7 +110,7 @@ const size = o => o.kind === 'dzialka' ? (o.plot || o.area) : o.area;
 const isNew = o => o.status === 'active' && (now - new Date(o.first)) <= 7 * DAY;
 const color = o => o.status !== 'active' ? 'var(--gone)' : (o.kind === 'dzialka' ? 'var(--plot)' : 'var(--house)');
 const hex = o => o.status !== 'active' ? '#98a2a6' : (o.kind === 'dzialka' ? '#c7820e' : '#2f5fd0');
-const PREC = {'dokładna':'dokładna','przybliżona':'przybliżona (wg portalu)','ulica':'wg ulicy','miasto':'nieznana – punkt w centrum'};
+const PREC = {'dokładna':'dokładna','przybliżona':'przybliżona (portal podał tylko okolicę)','ulica':'wg ulicy','miasto':'nieznana'};
 
 document.getElementById('upd').textContent = 'Aktualizacja: ' + new Date(D.generated).toLocaleString('pl-PL') + ' · Otodom, OLX, Gratka, Morizon, Nieruchomosci-online, Domiporta';
 const act = items.filter(o => o.status === 'active');
@@ -123,12 +125,9 @@ const F = {kind: 'all', status: 'active', sort: 'new', pmax: '', amin: '', tag: 
 try { Object.assign(F, JSON.parse(localStorage.getItem('szczawno-filtry') || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem('szczawno-filtry', JSON.stringify(F)); } catch (e) {} };
 
-// punkty bez lokalizacji: spirala wokół środka miasta
-let k = 0;
-for (const o of items) {
-  if (o.lat == null) { const a = k * 2.4, r = 0.0011 * Math.sqrt(k + 1); o._lat = D.center[0] + r * Math.sin(a); o._lon = D.center[1] + r * 1.6 * Math.cos(a); k++; }
-  else { o._lat = o.lat; o._lon = o.lon; }
-}
+// na mapie tylko oferty z dokładną lokalizacją; pozostałe są wyłącznie na liście
+const onMap = o => o.prec === 'dokładna' && o.lat != null;
+for (const o of items) { o._lat = o.lat; o._lon = o.lon; }
 
 const map = L.map('map', {zoomControl: true}).setView(D.center, 14);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
@@ -150,7 +149,7 @@ function popup(o) {
     <div class="chips">${isNew(o) ? '<span class="chip n">nowa</span>' : ''}${o.status !== 'active' ? '<span class="chip g">nieaktualna</span>' : ''}${o.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
     <table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
     ${hist ? '<b>Historia ceny</b>' + hist : ''}
-    ${o.prec === 'miasto' ? '<div class="warn">Portal nie podał adresu – punkt postawiony umownie w centrum.</div>' : ''}
+    ${onMap(o) ? '' : '<div class="warn">Bez dokładnej lokalizacji – oferta nie jest zaznaczona na mapie.</div>'}
     <div class="links">${o.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener" class="${l.s === 'active' ? '' : 'off'}">${esc(l.p)}</a>`).join('')}</div>
     ${o.desc ? `<div class="desc">${esc(o.desc)}</div>` : ''}</div>`;
 }
@@ -177,7 +176,12 @@ function select(o, fly) {
   selected = o.id;
   document.querySelectorAll('.card').forEach(c => c.classList.toggle('sel', c.dataset.id === o.id));
   const m = markers.get(o.id);
-  if (!m) return;
+  document.querySelectorAll('.inline').forEach(x => x.remove());
+  if (!m) {   // oferta bez dokładnej lokalizacji: szczegóły pod kartą zamiast na mapie
+    const card = document.querySelector(`.card[data-id="${CSS.escape(o.id)}"]`);
+    if (card) card.insertAdjacentHTML('afterend', `<div class="inline">${popup(o)}</div>`);
+    return;
+  }
   if (fly) { map.once('moveend', () => m.openPopup()); map.flyTo([o._lat, o._lon], Math.max(map.getZoom(), 16), {duration: .6}); }
   else m.openPopup();
 }
@@ -187,19 +191,18 @@ function render() {
   for (const [id, v] of Object.entries({'f-status': F.status, 'f-sort': F.sort, 'f-pmax': F.pmax, 'f-amin': F.amin, 'f-tag': F.tag})) document.getElementById(id).value = v;
   const list = items.filter(pass).sort(SORT[F.sort] || SORT.new);
   layer.clearLayers(); markers.clear();
-  for (const o of list) {
-    const approx = o.prec !== 'dokładna';
-    const m = L.circleMarker([o._lat, o._lon], {radius: approx ? 8 : 10, color: isNew(o) ? '#e0245e' : '#ffffff', weight: isNew(o) ? 3.5 : 2,
-      fillColor: hex(o), fillOpacity: approx ? .6 : .95, dashArray: approx ? '4 3' : null}).bindPopup(() => popup(o), {maxWidth: 320});
+  for (const o of list.filter(onMap)) {
+    const m = L.circleMarker([o._lat, o._lon], {radius: 10, color: isNew(o) ? '#e0245e' : '#ffffff', weight: isNew(o) ? 3.5 : 2,
+      fillColor: hex(o), fillOpacity: .95}).bindPopup(() => popup(o), {maxWidth: 320});
     m.on('click', () => select(o, false));
     m.addTo(layer); markers.set(o.id, m);
   }
-  document.getElementById('cnt').textContent = `${list.length} z ${items.length} ofert`;
+  document.getElementById('cnt').textContent = `${list.length} z ${items.length} ofert · na mapie ${list.filter(onMap).length}`;
   const el = document.getElementById('list');
   el.innerHTML = list.length ? list.map(o => `<button class="card${o.id === selected ? ' sel' : ''}" data-id="${esc(o.id)}" style="--c:${color(o)}">
       <div class="top"><span class="price">${zl(o.price)}</span><span class="meta">${m2(size(o))}${o.zlm2 ? ' · ' + nf.format(o.zlm2) + ' zł/m²' : ''}</span></div>
       <div class="t">${o.kind === 'dzialka' ? 'Działka' : 'Dom'}${o.street ? ' · ' + esc(o.street) : ''} · ${esc(o.title)}</div>
-      <div class="chips">${isNew(o) ? '<span class="chip n">nowa</span>' : ''}${o.status !== 'active' ? '<span class="chip g">nieaktualna</span>' : ''}${o.drop ? `<span class="chip d">−${nf.format(o.drop)} zł</span>` : ''}${o.tags.filter(t => t !== 'obniżka ceny').slice(0, 4).map(t => `<span class="chip">${esc(t)}</span>`).join('')}<span class="chip">${esc(o.links.map(l => l.p).join(', '))}</span></div>
+      <div class="chips">${isNew(o) ? '<span class="chip n">nowa</span>' : ''}${o.status !== 'active' ? '<span class="chip g">nieaktualna</span>' : ''}${o.drop ? `<span class="chip d">−${nf.format(o.drop)} zł</span>` : ''}${onMap(o) ? '' : '<span class="chip g">bez lokalizacji</span>'}${o.tags.filter(t => t !== 'obniżka ceny').slice(0, 4).map(t => `<span class="chip">${esc(t)}</span>`).join('')}<span class="chip">${esc(o.links.map(l => l.p).join(', '))}</span></div>
     </button>`).join('') : '<div class="empty">Brak ofert dla tych filtrów.</div>';
   return list;
 }
@@ -212,7 +215,7 @@ document.getElementById('reset').addEventListener('click', () => { Object.assign
 document.getElementById('list').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const o = items.find(i => i.id === c.dataset.id); if (o) select(o, true); });
 
 const first = render();
-const pts = first.map(o => [o._lat, o._lon]);
+const pts = first.filter(onMap).map(o => [o._lat, o._lon]);
 if (pts.length > 1) map.fitBounds(pts, {padding: [30, 30], maxZoom: 16});
 }
 </script>

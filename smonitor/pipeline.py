@@ -124,7 +124,7 @@ def run(cfg: dict, notify: bool = True, dry_run: bool = False, fetcher: Fetcher 
 
     # --- lokalizacja, duplikaty, klasyfikacja ---
     geo.geocode_missing(db, cfg)
-    mark_centroids(db)
+    mark_centroids(db, cfg)
     active = db.all("active")
     groups = dedupe.group(active)
     reps = {}
@@ -156,15 +156,17 @@ def run(cfg: dict, notify: bool = True, dry_run: bool = False, fetcher: Fetcher 
     return stats
 
 
-def mark_centroids(db, min_count: int = 3):
-    """Te same współrzędne u wielu różnych ofert = środek miasta/ulicy podany przez portal, nie dokładne położenie."""
+def mark_centroids(db, cfg=None, min_count: int = 3):
+    """Te same współrzędne u wielu różnych ofert albo znany „środek miasta” = nie dokładne położenie."""
+    centers = (cfg or {}).get("ogolne", {}).get("punkty_centrum", [])
     count: dict[tuple, int] = {}
     rows = [r for r in db.all("active") if r["lat"] is not None]
     for r in rows:
         k = (round(r["lat"], 5), round(r["lon"], 5))
         count[k] = count.get(k, 0) + 1
     for r in rows:
-        if count[(round(r["lat"], 5), round(r["lon"], 5))] >= min_count and r["geo_precision"] == "dokładna":
+        near_center = any(dedupe.haversine_m(r["lat"], r["lon"], c[0], c[1]) < 60 for c in centers)
+        if (count[(round(r["lat"], 5), round(r["lon"], 5))] >= min_count or near_center) and r["geo_precision"] == "dokładna":
             db.set_geo(r["key"], r["lat"], r["lon"], "przybliżona")
     db.commit()
 

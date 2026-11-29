@@ -15,6 +15,8 @@ DEFAULTS = {
         "filtr_miejscowosci": ["szczawno"],
         "srodek_mapy": [50.8040, 16.2530],
         "promien_km": 3.5,
+        # punkty, które portale podają jako „środek miasta” zamiast położenia oferty
+        "punkty_centrum": [[50.79975, 16.25397], [50.8008, 16.2516], [50.8040, 16.2530]],
         "rodzaje": ["dzialka", "dom"],
         "katalog_danych": "dane",
         "max_stron": 5,

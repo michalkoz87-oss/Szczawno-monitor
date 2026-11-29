@@ -182,6 +182,13 @@ def parse_detail_html(html: str, offer: Offer) -> Offer:
                 lat, lon = float(meta[a]), float(meta[b])
                 break
     prec = "przybliżona"
+    if lat is not None:
+        # Nieruchomosci-online: "isInaccurateLocation":0 = pinezka ogłoszeniodawcy; Domiporta: współrzędne z 7 miejscami
+        flag = re.search(r'"isInaccurateLocation"\s*:\s*"?(\d)', html)
+        if flag:
+            prec = "dokładna" if flag.group(1) == "0" else "przybliżona"
+        elif offer.source == "domiporta":
+            prec = "dokładna"
     if lat is None and (m := NUXT_CENTER_RE.search(html)):
         zoom = int(m.group(3))
         if zoom >= 15 and valid_coords(m.group(1), m.group(2)):   # niższy zoom = tylko środek miasta
