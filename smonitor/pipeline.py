@@ -159,14 +159,15 @@ def run(cfg: dict, notify: bool = True, dry_run: bool = False, fetcher: Fetcher 
 def mark_centroids(db, cfg=None, min_count: int = 3):
     """Te same współrzędne u wielu różnych ofert albo znany „środek miasta” = nie dokładne położenie."""
     centers = (cfg or {}).get("ogolne", {}).get("punkty_centrum", [])
-    count: dict[tuple, int] = {}
+    # liczymy RÓŻNE nieruchomości (różne ceny) w punkcie – ta sama oferta na 4 portalach to nie „środek miasta”
+    props: dict[tuple, set] = {}
     rows = [r for r in db.all("active") if r["lat"] is not None]
     for r in rows:
         k = (round(r["lat"], 5), round(r["lon"], 5))
-        count[k] = count.get(k, 0) + 1
+        props.setdefault(k, set()).add((r["kind"], round((r["price"] or 0) / 1000)))
     for r in rows:
         near_center = any(dedupe.haversine_m(r["lat"], r["lon"], c[0], c[1]) < 60 for c in centers)
-        if (count[(round(r["lat"], 5), round(r["lon"], 5))] >= min_count or near_center) and r["geo_precision"] == "dokładna":
+        if (len(props[(round(r["lat"], 5), round(r["lon"], 5))]) >= min_count or near_center) and r["geo_precision"] == "dokładna":
             db.set_geo(r["key"], r["lat"], r["lon"], "przybliżona")
     db.commit()
 
