@@ -1,26 +1,26 @@
-2026-12-22 14:56:56,154 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/otodom_ad_9000062428.html
-2026-12-22 14:57:11,020 INFO    Otodom / dzialka: 6 ofert
-2026-12-22 14:57:18,117 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/otodom_ad_9000062428.html
-2026-12-22 14:57:33,895 INFO    Otodom / dom: 7 ofert
-2026-12-22 14:57:42,012 INFO    OLX / dzialka: 1 ofert
-2026-12-22 14:57:47,055 INFO    OLX / dom: 3 ofert
-2026-12-22 14:57:51,335 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/gratka_dzialka_lista.html
-2026-12-22 14:58:01,067 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/gratka_dzialka_szczegoly.html
-2026-12-22 14:58:39,892 INFO    Gratka / dzialka: 10 ofert
-2026-12-22 14:58:44,906 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/gratka_dom_lista.html
-2026-12-22 14:59:46,779 INFO    Gratka / dom: 15 ofert
-2026-12-22 14:59:52,040 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/morizon_dzialka_lista.html
-2026-12-22 15:00:01,863 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/morizon_dzialka_szczegoly.html
-2026-12-22 15:00:01,913 INFO    Morizon / dzialka: 10 ofert
-2026-12-22 15:00:08,268 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/morizon_dom_lista.html
-2026-12-22 15:00:11,690 INFO    Morizon / dom: 15 ofert
-2026-12-22 15:00:15,182 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/nieruchomosci_online_dzialka_lista.html
-2026-12-22 15:00:23,674 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/nieruchomosci_online_dzialka_szczegoly.html
-2026-12-22 15:00:39,317 INFO    Nieruchomosci-online / dzialka: 7 ofert
-2026-12-22 15:00:43,933 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/nieruchomosci_online_dom_lista.html
-2026-12-22 15:02:21,639 INFO    Nieruchomosci-online / dom: 27 ofert
-2026-12-22 15:02:26,970 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/domiporta_dzialka_lista.html
-2026-12-22 15:02:34,425 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/domiporta_dzialka_szczegoly.html
-2026-12-22 15:02:38,650 INFO    Domiporta / dzialka: 2 ofert
-2026-12-22 15:02:43,650 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/domiporta_dom_lista.html
-2026-12-22 15:03:02,479 INFO    Domiporta / dom: 5 ofert
+2026-12-23 14:51:08,195 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/otodom_ad_9000062431.html
+2026-12-23 14:51:10,386 INFO    Otodom / dzialka: 6 ofert
+2026-12-23 14:51:18,228 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/otodom_ad_9000062431.html
+2026-12-23 14:51:18,229 INFO    Otodom / dom: 7 ofert
+2026-12-23 14:51:30,001 INFO    OLX / dzialka: 1 ofert
+2026-12-23 14:51:35,644 INFO    OLX / dom: 3 ofert
+2026-12-23 14:51:39,280 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/gratka_dzialka_lista.html
+2026-12-23 14:51:43,504 INFO    Gratka / dzialka: 10 ofert
+2026-12-23 14:51:46,848 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/gratka_dom_lista.html
+2026-12-23 14:51:50,933 INFO    Gratka / dom: 15 ofert
+2026-12-23 14:51:57,273 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/morizon_dzialka_lista.html
+2026-12-23 14:52:01,702 INFO    Morizon / dzialka: 10 ofert
+2026-12-23 14:52:07,780 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/morizon_dom_lista.html
+2026-12-23 14:52:11,978 INFO    Morizon / dom: 15 ofert
+2026-12-23 14:52:45,234 WARNING Błąd pobierania https://www.nieruchomosci-online.pl/szukaj.html?3,dzialka,sprzedaz,,Szczawno-Zdr%C3%B3j (próba 1): Failed to perform, curl: (28) Connection timed out after 30001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:53:22,138 WARNING Błąd pobierania https://www.nieruchomosci-online.pl/szukaj.html?3,dzialka,sprzedaz,,Szczawno-Zdr%C3%B3j (próba 2): Failed to perform, curl: (28) Connection timed out after 30000 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:54:01,772 WARNING Błąd pobierania https://www.nieruchomosci-online.pl/szukaj.html?3,dzialka,sprzedaz,,Szczawno-Zdr%C3%B3j (próba 3): Failed to perform, curl: (28) Connection timed out after 30001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:54:10,772 ERROR   Nieruchomosci-online / dzialka: https://www.nieruchomosci-online.pl/szukaj.html?3,dzialka,sprzedaz,,Szczawno-Zdr%C3%B3j: Failed to perform, curl: (28) Connection timed out after 30001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:54:43,792 WARNING Błąd pobierania https://www.nieruchomosci-online.pl/szukaj.html?3,dom,sprzedaz,,Szczawno-Zdr%C3%B3j (próba 1): Failed to perform, curl: (28) Connection timed out after 30001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:55:19,270 WARNING Błąd pobierania https://www.nieruchomosci-online.pl/szukaj.html?3,dom,sprzedaz,,Szczawno-Zdr%C3%B3j (próba 2): Failed to perform, curl: (28) Connection timed out after 30001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:55:58,433 WARNING Błąd pobierania https://www.nieruchomosci-online.pl/szukaj.html?3,dom,sprzedaz,,Szczawno-Zdr%C3%B3j (próba 3): Failed to perform, curl: (28) Connection timed out after 30001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:56:07,433 ERROR   Nieruchomosci-online / dom: https://www.nieruchomosci-online.pl/szukaj.html?3,dom,sprzedaz,,Szczawno-Zdr%C3%B3j: Failed to perform, curl: (28) Connection timed out after 30001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-23 14:56:11,892 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/domiporta_dzialka_lista.html
+2026-12-23 14:56:15,427 INFO    Domiporta / dzialka: 2 ofert
+2026-12-23 14:56:20,062 INFO    Zapisano stronę do diagnostyki: /home/runner/work/Szczawno-monitor/Szczawno-monitor/dane/debug/domiporta_dom_lista.html
+2026-12-23 14:56:24,567 INFO    Domiporta / dom: 5 ofert
